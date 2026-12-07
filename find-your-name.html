@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Your Name — Just Find | Into Orbit</title>
+  <meta name="description" content="Search the Just Find personalised word search book collection by name.">
+  <link rel="stylesheet" href="_base.css">
+  <style>
+    .finder-hero { padding:80px 0 56px; border-bottom:1px solid var(--rule); }
+    .finder-hero h1 { font-size:clamp(40px,5.5vw,72px); }
+    .finder-hero .lede { margin-top:18px; max-width:640px; }
+    .search-bar-wrap { margin-top:32px; display:flex; gap:12px; max-width:560px; align-items:center; }
+    .search-input {
+      flex:1;
+      padding:14px 18px;
+      font-size:16px;
+      font-family:inherit;
+      border:1px solid var(--rule);
+      border-radius:8px;
+      background:#fff;
+      color:var(--ink);
+    }
+    .search-input:focus { outline:2px solid var(--magenta); border-color:transparent; }
+    .search-meta { margin-top:14px; font-size:14px; color:var(--ink-light); }
+
+    .finder-body { padding:64px 0 96px; min-height:420px; }
+    .results-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .result-card {
+      border:1px solid var(--rule);
+      border-radius:12px;
+      padding:28px;
+      background:#fff;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:16px;
+      transition:border-color 0.15s ease, transform 0.15s ease;
+    }
+    .result-card:hover { border-color:var(--magenta); transform:translateY(-2px); }
+    .result-name-badge {
+      display:inline-block;
+      font-family:var(--font-head);
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      color:var(--magenta);
+      margin-bottom:8px;
+    }
+    .result-card h3 { font-size:22px; margin-bottom:8px; }
+    .result-card p { font-size:15px; color:var(--ink-mid); line-height:1.6; }
+    .result-card .btn { align-self:flex-start; font-size:14px; padding:10px 20px; }
+
+    /* Detail View */
+    .detail-view { max-width:720px; }
+    .back-link {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-family:var(--font-head);
+      font-size:14px;
+      font-weight:600;
+      color:var(--magenta);
+      background:none;
+      border:none;
+      cursor:pointer;
+      padding:0;
+      margin-bottom:28px;
+    }
+    .detail-card {
+      border:1px solid var(--rule);
+      border-radius:12px;
+      padding:40px;
+      background:#fff;
+    }
+    .detail-card h2 { font-size:clamp(28px,4vw,42px); margin-bottom:12px; }
+    .detail-subtitle { font-size:17px; color:var(--ink-mid); line-height:1.7; margin-bottom:24px; }
+    .detail-specs {
+      list-style:none;
+      padding:20px 0;
+      margin:0 0 28px;
+      border-top:1px solid var(--rule);
+      border-bottom:1px solid var(--rule);
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+      font-size:15px;
+      color:var(--ink-mid);
+    }
+    .marketplace-box { margin-bottom:28px; }
+    .marketplace-box label {
+      display:block;
+      font-family:var(--font-head);
+      font-size:13px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      margin-bottom:8px;
+      color:var(--ink);
+    }
+    .marketplace-select {
+      width:100%;
+      max-width:360px;
+      padding:12px 14px;
+      font-size:15px;
+      font-family:inherit;
+      border:1px solid var(--rule);
+      border-radius:8px;
+      background:#fff;
+      color:var(--ink);
+    }
+    .availability-note {
+      margin-top:10px;
+      font-size:13px;
+      color:var(--ink-light);
+    }
+    .buy-row { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+    .buy-btn { font-size:16px; padding:14px 32px; }
+
+    /* Missing Name */
+    .empty-state {
+      background:var(--bg-off);
+      border-radius:12px;
+      padding:40px;
+      max-width:600px;
+    }
+    .empty-state h3 { font-size:22px; margin-bottom:12px; }
+    .empty-state p { font-size:16px; color:var(--ink-mid); line-height:1.7; margin-bottom:24px; }
+    .suggest-form { display:flex; flex-wrap:wrap; gap:12px; }
+    .suggest-form input {
+      flex:1;
+      min-width:200px;
+      padding:12px 14px;
+      font-size:15px;
+      border:1px solid var(--rule);
+      border-radius:8px;
+    }
+    .suggest-confirm { margin-top:14px; font-size:14px; color:var(--magenta); font-weight:600; }
+
+    @media(max-width:900px){
+      .results-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media(max-width:600px){
+      .results-grid { grid-template-columns:1fr; }
+      .detail-card { padding:24px; }
+      .detail-specs { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><img src="logo.png" alt="Into Orbit"></a>
+    <nav class="nav-links">
+      <a href="books.html" class="active">Books</a><a href="apps.html">Apps</a>
+      <a href="about.html">About</a><a href="contact.html">Contact</a>
+    </nav>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="books.html">Books</a><a href="apps.html">Apps</a>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
+  </div>
+</header>
+
+<section class="finder-hero">
+  <div class="container">
+    <p class="eyebrow">Just Find · Personalised Word Search</p>
+    <h1>FIND YOUR NAME</h1>
+    <p class="lede">Looking for a personalised word search book? Search for your name below and discover your very own Just Find book.</p>
+    <div class="search-bar-wrap">
+      <input type="search" id="nameSearch" class="search-input" placeholder="Type a name (e.g. Alan, Sophia, Noah)..." autocomplete="off" aria-label="Search for a name">
+    </div>
+    <p class="search-meta" id="searchMeta">Loading catalogue...</p>
+  </div>
+</section>
+
+<section class="finder-body">
+  <div class="container" id="finderContainer"></div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="logo.png" alt="Into Orbit" style="height:28px;filter:brightness(0) invert(1);"><p>Independent publisher of puzzle books and digital games. Made with care in the UK.</p></div>
+      <div class="footer-col"><h4>Products</h4><a href="nodo.html">NODO App</a><a href="nodo-books.html">NODO Books</a>
+        <a href="answers.html">Past Answers</a><a href="just-find.html">Just Find</a><a href="books.html">All Books</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+      <div class="footer-col"><h4>Legal</h4><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Into Orbit Publishing. All rights reserved.</span>
+      <div style="display:flex;gap:20px;"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='block'?'none':'block';}
+
+const MARKETPLACES = [
+  { id: 'uk', label: 'United Kingdom – Amazon.co.uk', domain: 'amazon.co.uk' },
+  { id: 'us', label: 'United States – Amazon.com', domain: 'amazon.com' },
+  { id: 'au', label: 'Australia – Amazon.com.au', domain: 'amazon.com.au' },
+  { id: 'ca', label: 'Canada – Amazon.ca', domain: 'amazon.ca' },
+  { id: 'de', label: 'Germany – Amazon.de', domain: 'amazon.de' },
+  { id: 'fr', label: 'France – Amazon.fr', domain: 'amazon.fr' },
+  { id: 'it', label: 'Italy – Amazon.it', domain: 'amazon.it' },
+  { id: 'es', label: 'Spain – Amazon.es', domain: 'amazon.es' },
+  { id: 'jp', label: 'Japan – Amazon.co.jp', domain: 'amazon.co.jp' }
+];
+
+function detectMarketplace() {
+  const saved = sessionStorage.getItem('jf_marketplace');
+  if (saved && MARKETPLACES.some(m => m.id === saved)) return saved;
+
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+  const lang = (navigator.language || '').toLowerCase();
+
+  if (tz.includes('london') || lang === 'en-gb') return 'uk';
+  if (tz.includes('australia') || lang === 'en-au') return 'au';
+  if (tz.includes('toronto') || tz.includes('vancouver') || lang === 'en-ca' || lang === 'fr-ca') return 'ca';
+  if (tz.includes('america/') || lang === 'en-us') return 'us';
+  if (tz.includes('berlin') || lang.startsWith('de')) return 'de';
+  if (tz.includes('paris') || lang.startsWith('fr')) return 'fr';
+  if (tz.includes('rome') || lang.startsWith('it')) return 'it';
+  if (tz.includes('madrid') || lang.startsWith('es')) return 'es';
+  if (tz.includes('tokyo') || lang.startsWith('ja')) return 'jp';
+  return 'uk';
+}
+
+let allBooks = [];
+let selectedMarketplace = detectMarketplace();
+let activeBook = null;
+
+const searchInput = document.getElementById('nameSearch');
+const searchMeta = document.getElementById('searchMeta');
+const container = document.getElementById('finderContainer');
+
+fetch('books.json')
+  .then(res => res.json())
+  .then(data => {
+    allBooks = data;
+    renderSearchResults('');
+  })
+  .catch(() => {
+    searchMeta.textContent = 'Unable to load the book catalogue right now.';
+  });
+
+searchInput.addEventListener('input', (e) => {
+  activeBook = null;
+  renderSearchResults(e.target.value);
+});
+
+function formatName(name) {
+  return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+}
+
+function renderSearchResults(query) {
+  const q = query.trim().toLowerCase();
+  const matches = q
+    ? allBooks.filter(b => b.name.toLowerCase().includes(q))
+    : allBooks.slice(0, 24);
+
+  if (q) {
+    searchMeta.textContent = `${matches.length} ${matches.length === 1 ? 'book' : 'books'} found for "${query.trim()}"`;
+  } else {
+    searchMeta.textContent = `Showing 24 of ${allBooks.length} personalised editions — type a name above to search all ${allBooks.length}.`;
+  }
+
+  if (matches.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h3>No matching name found</h3>
+        <p>Sorry, we haven't got that name just yet! Let us know which name you'd like to see added to the Just Find collection.</p>
+        <form class="suggest-form" id="suggestForm">
+          <input type="text" id="suggestInput" value="${escapeHtml(query.trim())}" placeholder="Enter a name to suggest..." required>
+          <button type="submit" class="btn btn-primary">Suggest Name</button>
+        </form>
+        <p class="suggest-confirm" id="suggestConfirm" style="display:none;"></p>
+      </div>
+    `;
+    document.getElementById('suggestForm').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const val = document.getElementById('suggestInput').value.trim();
+      if (!val) return;
+      const confirmEl = document.getElementById('suggestConfirm');
+      confirmEl.textContent = `Thanks! We've noted "${val}" for a future Just Find edition.`;
+      confirmEl.style.display = 'block';
+    });
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'results-grid';
+
+  matches.forEach(book => {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    const displayName = formatName(book.name);
+    card.innerHTML = `
+      <div>
+        <span class="result-name-badge">${escapeHtml(book.name)}</span>
+        <h3>Just Find ${escapeHtml(displayName)}</h3>
+        <p>100 personalised word search puzzles.</p>
+      </div>
+      <button type="button" class="btn btn-primary">Select Book</button>
+    `;
+    card.querySelector('button').addEventListener('click', () => {
+      activeBook = book;
+      renderDetailView(book);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    grid.appendChild(card);
+  });
+
+  container.innerHTML = '';
+  container.appendChild(grid);
+}
+
+function renderDetailView(book) {
+  const displayName = formatName(book.name);
+  const mp = MARKETPLACES.find(m => m.id === selectedMarketplace) || MARKETPLACES[0];
+  const amazonUrl = `https://www.${mp.domain}/dp/${book.asin}`;
+
+  container.innerHTML = `
+    <div class="detail-view">
+      <button type="button" class="back-link" id="backToResults">← Back to search results</button>
+      <div class="detail-card">
+        <span class="result-name-badge">Personalised Edition · ${escapeHtml(book.name)}</span>
+        <h2>Just Find ${escapeHtml(displayName)}</h2>
+        <p class="detail-subtitle">${escapeHtml(book.title)}</p>
+        <ul class="detail-specs">
+          <li><strong>Personalised name:</strong> ${escapeHtml(displayName)}</li>
+          <li><strong>Puzzles:</strong> 100 word search puzzles</li>
+          <li><strong>Publisher:</strong> Into Orbit Publishing</li>
+          <li><strong>ASIN:</strong> ${escapeHtml(book.asin)}</li>
+        </ul>
+        <div class="marketplace-box">
+          <label for="marketplaceSelect">Choose your Amazon marketplace</label>
+          <select id="marketplaceSelect" class="marketplace-select">
+            ${MARKETPLACES.map(m => `<option value="${m.id}" ${m.id === selectedMarketplace ? 'selected' : ''}>${m.label}</option>`).join('')}
+          </select>
+          <p class="availability-note" id="availabilityNote">
+            ${mp.id === 'uk'
+              ? 'Verified available on Amazon UK.'
+              : 'Note: Availability outside Amazon UK is not yet verified for every edition.'}
+          </p>
+        </div>
+        <div class="buy-row">
+          <a href="${amazonUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary buy-btn" id="buyNowBtn">BUY NOW</a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('backToResults').addEventListener('click', () => {
+    activeBook = null;
+    renderSearchResults(searchInput.value);
+  });
+
+  document.getElementById('marketplaceSelect').addEventListener('change', (e) => {
+    selectedMarketplace = e.target.value;
+    sessionStorage.setItem('jf_marketplace', selectedMarketplace);
+    const updatedMp = MARKETPLACES.find(m => m.id === selectedMarketplace) || MARKETPLACES[0];
+    document.getElementById('buyNowBtn').href = `https://www.${updatedMp.domain}/dp/${book.asin}`;
+    document.getElementById('availabilityNote').textContent = updatedMp.id === 'uk'
+      ? 'Verified available on Amazon UK.'
+      : 'Note: Availability outside Amazon UK is not yet verified for every edition.';
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+</script>
+</body>
+</html>
