@@ -18,6 +18,7 @@
     .jf-feature-text { display:flex; flex-direction:column; gap:24px; }
     .jf-feature-text h2 { font-size:clamp(28px,3vw,44px); }
     .jf-feature-text p { font-size:17px; color:var(--ink-mid); line-height:1.8; }
+    .jf-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
     .book-list { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin-top:56px; }
     .book-item { display:flex; flex-direction:column; gap:12px; }
     .book-item .img-placeholder { aspect-ratio:3/4; border-radius:8px; font-size:12px; }
@@ -80,7 +81,10 @@
         <h2>Word search. Personalised.</h2>
         <p>The Just Find series is built around a simple idea: a word search book that feels like it was made for one person specifically. Each edition is built around a first name — with themed puzzles, a personalised cover, and hundreds of hidden words to find.</p>
         <p>With hundreds of name editions available and new ones added regularly, Just Find is the kind of gift that takes thirty seconds to choose and lands every time.</p>
-        <a href="https://www.amazon.co.uk/dp/B0FLPRWV8V?binding=paperback&ref=dbs_dp_rwt_sb_pc_tpbk" target="_blank" class="btn btn-primary">Find your edition on Amazon</a>
+        <div class="jf-actions">
+          <a href="find-your-name.html" class="btn btn-primary">FIND YOUR NAME</a>
+          <a href="https://www.amazon.co.uk/dp/B0FLPRWV8V?binding=paperback&ref=dbs_dp_rwt_sb_pc_tpbk" target="_blank" class="btn btn-outline">Find your edition on Amazon</a>
+        </div>
       </div>
     </div>
     <div class="book-list">
